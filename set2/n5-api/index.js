@@ -128,6 +128,30 @@ const server = http.createServer(async (req, res) => {
                 message: "Invalid JSON request body."
             });
         }
+    
+    // mag-delete ng student gamit ang ID
+    } else if (
+        req.method === "DELETE" &&
+        /^\/api\/students\/\d+$/.test(pathname)
+    ) {
+        const id = Number(pathname.split("/")[3]);
+
+        // hanapin ang index ng student
+        const index = students.findIndex(student => student.id === id);
+
+        if (index === -1) {
+            return sendJSON(res, 404, {
+                message: "Student not found."
+            });
+        }
+
+        // alisin ang student sa array
+        const deletedStudent = students.splice(index, 1)[0];
+
+        sendJSON(res, 200, {
+            message: "Student deleted successfully.",
+            student: deletedStudent
+        });
 
     } else {
         // mag-display ng error kapag invalid ang endpoint
