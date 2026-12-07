@@ -16,10 +16,7 @@ let students = [
 
 // mag-send ng JSON response with status code
 function sendJSON(res, statusCode, data) {
-    res.writeHead(statusCode, {
-        "Content-Type": "application/json; charset=utf-8"
-    });
-
+    res.statusCode = statusCode;
     res.end(JSON.stringify(data, null, 2));
 }
 
@@ -50,6 +47,14 @@ function loggerMiddleware(req, res, next) {
     });
 
     console.log(`[${dateTime}] ${req.method} ${req.url}`);
+
+    // ipasa ang request sa next function
+    next();
+}
+
+// i-set ang JSON header para sa lahat ng API responses
+function jsonMiddleware(req, res, next) {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
 
     // ipasa ang request sa next function
     next();
@@ -174,10 +179,12 @@ async function handleRequest(req, res) {
     }
 }
 
-// patakbuhin muna ang logger bago ang API routes
+// patakbuhin ang middlewares bago ang API routes
 const server = http.createServer((req, res) => {
     loggerMiddleware(req, res, () => {
-        handleRequest(req, res);
+        jsonMiddleware(req, res, () => {
+            handleRequest(req, res);
+        });
     });
 });
 
